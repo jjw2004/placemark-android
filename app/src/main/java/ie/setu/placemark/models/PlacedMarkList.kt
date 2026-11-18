@@ -1,7 +1,6 @@
 package ie.setu.placemark.models
 
 import com.google.gson.GsonBuilder
-import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
 import timber.log.Timber
 import java.io.File
@@ -71,20 +70,13 @@ class PlacedMarkList(private val file: File) {
 
         val type = object : TypeToken<ArrayList<PlacedMarkData>>() {}.type
 
-        // A damaged file shouldn't stop the app from starting
-        val loaded: ArrayList<PlacedMarkData> = try {
+        val loaded: ArrayList<PlacedMarkData> =
             gson.fromJson(file.readText(), type) ?: arrayListOf()
-        } catch (e: JsonParseException) {
-            Timber.e(e, "Could not read ${file.name}, starting with an empty list")
-            arrayListOf()
-        }
 
         placemarks.clear()
         placemarks.addAll(loaded)
 
         lastId.set(placemarks.maxOfOrNull { it.id } ?: 0L)
-
-        Timber.i("Loaded ${placemarks.size} marks from ${file.name}")
     }
 
     private fun save() {
