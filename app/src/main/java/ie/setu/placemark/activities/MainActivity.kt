@@ -49,6 +49,14 @@ class MainActivity : AppCompatActivity() {
             )
         }
 
+        // all marks on one map
+        findViewById<Button>(R.id.mapListButton).setOnClickListener {
+            Timber.d("Opening map list")
+            startActivity(
+                Intent(this, MapListActivity::class.java)
+            )
+        }
+
         AppData.initialize(this)
     }
 }
