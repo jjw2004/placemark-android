@@ -51,6 +51,24 @@ class AddEditActivity : AppCompatActivity() {
             }
         }
 
+    // Opens MapPickerActivity and puts the picked latitude/longitude into the x/y boxes
+    private val mapPicker =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data ?: return@registerForActivityResult
+                val lat = data.getDoubleExtra("latitude", 0.0)
+                val lon = data.getDoubleExtra("longitude", 0.0)
+                Timber.d("Location returned from map: $lat, $lon")
+
+                xInput.setText(lat.toString())
+                yInput.setText(lon.toString())
+            } else {
+                Timber.d("Map picker cancelled")
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -81,6 +99,22 @@ class AddEditActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.imagePickButton).setOnClickListener {
             imagePicker.launch(arrayOf("image/*"))
+        }
+
+        findViewById<Button>(R.id.buttonLoc).setOnClickListener {
+            val intent = Intent(this, MapPickerActivity::class.java)
+
+            // start the map on the location already typed in (e.g. when editing a mark)
+            val lat = xInput.text.toString().toDoubleOrNull()
+            val lon = yInput.text.toString().toDoubleOrNull()
+            if (lat != null && lon != null) {
+                intent.putExtra("latitude", lat)
+                intent.putExtra("longitude", lon)
+            }
+            // the pin on the map shows the mark's title
+            intent.putExtra("title", titleInput.text.toString().trim())
+
+            mapPicker.launch(intent)
         }
 
         val saveButton =
